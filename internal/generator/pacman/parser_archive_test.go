@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -233,5 +234,22 @@ func TestParseExistingMetadataNothingFound(t *testing.T) {
 	want := "no existing Pacman metadata found in " + outputDir
 	if err == nil || err.Error() != want {
 		t.Fatalf("error = %v, want %q", err, want)
+	}
+}
+
+func TestParsePackageSourceMetadata(t *testing.T) {
+	data := buildTar(t, []tarFile{
+		{name: ".PKGINFO", data: "pkgname = tool\npkgver = 1.0-1\narch = x86_64\n"},
+	})
+	path := writePacmanFile(t, t.TempDir(), "tool-1.0-1-x86_64.pkg.tar", data)
+	pkg, err := ParsePackage(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pkg.Filename != path || pkg.Size != int64(len(data)) {
+		t.Errorf("source = (%q, %d), want (%q, %d)", pkg.Filename, pkg.Size, path, len(data))
+	}
+	if want := fmt.Sprintf("%x", sha256.Sum256(data)); pkg.SHA256Sum != want {
+		t.Errorf("SHA256 = %q, want %q", pkg.SHA256Sum, want)
 	}
 }

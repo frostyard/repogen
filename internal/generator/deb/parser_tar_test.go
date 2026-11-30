@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -229,5 +230,23 @@ func TestExtractControlWithoutControlTar(t *testing.T) {
 	_, err := extractControl(writeArFile(t, pkg))
 	if err == nil || err.Error() != "control.tar not found in package" {
 		t.Fatalf("error = %v, want %q", err, "control.tar not found in package")
+	}
+}
+
+func TestParsePackageSourceMetadata(t *testing.T) {
+	controlTar := compressControlTar(t, buildControlTar(t, []tarMember{
+		{name: "./control", data: "Package: tool\nVersion: 1.0\nArchitecture: amd64\n"},
+	}), "gz")
+	data := arArchive(arMemberBytes(t, "control.tar.gz", controlTar))
+	path := writeArFile(t, data)
+	pkg, err := ParsePackage(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pkg.Filename != path || pkg.Size != int64(len(data)) {
+		t.Errorf("source = (%q, %d), want (%q, %d)", pkg.Filename, pkg.Size, path, len(data))
+	}
+	if want := fmt.Sprintf("%x", sha256.Sum256(data)); pkg.SHA256Sum != want {
+		t.Errorf("SHA256 = %q, want %q", pkg.SHA256Sum, want)
 	}
 }
