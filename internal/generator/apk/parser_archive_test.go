@@ -4,7 +4,12 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"crypto/md5"
+	"crypto/sha1"
+	"crypto/sha256"
+	"crypto/sha512"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -56,6 +61,30 @@ func writeAPKArchive(t *testing.T, dir, name string, data []byte) string {
 		t.Fatalf("write %s: %v", name, err)
 	}
 	return path
+}
+
+func TestParsePackageSourceMetadata(t *testing.T) {
+	data := gzipAPKTar(t, buildAPKTar(t, []apkMember{
+		{name: ".PKGINFO", data: "pkgname = tool\npkgver = 1.0-r0\n"},
+	}))
+	path := writeAPKArchive(t, t.TempDir(), "tool-1.0-r0.apk", data)
+	pkg, err := ParsePackage(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pkg.Filename != path || pkg.Size != int64(len(data)) {
+		t.Errorf("source = (%q, %d), want (%q, %d)", pkg.Filename, pkg.Size, path, len(data))
+	}
+	for name, digest := range map[string][2]string{
+		"MD5":    {pkg.MD5Sum, fmt.Sprintf("%x", md5.Sum(data))},
+		"SHA1":   {pkg.SHA1Sum, fmt.Sprintf("%x", sha1.Sum(data))},
+		"SHA256": {pkg.SHA256Sum, fmt.Sprintf("%x", sha256.Sum256(data))},
+		"SHA512": {pkg.SHA512Sum, fmt.Sprintf("%x", sha512.Sum512(data))},
+	} {
+		if digest[0] != digest[1] {
+			t.Errorf("%s = %q, want %q", name, digest[0], digest[1])
+		}
+	}
 }
 
 func TestExtractPKGINFOFromAPK(t *testing.T) {

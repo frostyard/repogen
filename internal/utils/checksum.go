@@ -8,6 +8,8 @@ import (
 	"encoding/hex"
 	"io"
 	"os"
+
+	"github.com/frostyard/repogen/internal/models"
 )
 
 // Checksum contains various checksums for a file
@@ -17,6 +19,16 @@ type Checksum struct {
 	SHA256 string
 	SHA512 string
 	Size   int64
+}
+
+// SetPackageFile records a source file's path, size, and digests on pkg.
+func (c *Checksum) SetPackageFile(pkg *models.Package, path string) {
+	pkg.Filename = path
+	pkg.Size = c.Size
+	pkg.MD5Sum = c.MD5
+	pkg.SHA1Sum = c.SHA1
+	pkg.SHA256Sum = c.SHA256
+	pkg.SHA512Sum = c.SHA512
 }
 
 // CalculateChecksums calculates all checksums for a file in a single pass

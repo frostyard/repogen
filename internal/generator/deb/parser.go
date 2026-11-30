@@ -39,13 +39,7 @@ func ParsePackage(path string) (*models.Package, error) {
 		return nil, fmt.Errorf("failed to parse control: %w", err)
 	}
 
-	// Set file information (keep full path for copying)
-	pkg.Filename = path
-	pkg.Size = checksums.Size
-	pkg.MD5Sum = checksums.MD5
-	pkg.SHA1Sum = checksums.SHA1
-	pkg.SHA256Sum = checksums.SHA256
-	pkg.SHA512Sum = checksums.SHA512
+	checksums.SetPackageFile(pkg, path)
 
 	return pkg, nil
 }
