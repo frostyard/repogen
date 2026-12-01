@@ -24,3 +24,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: "pip"
+    directory: "/site"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "deps"
+    labels:
+      - "dependencies"
+    groups:
+      pip:
+        patterns: ["*"]

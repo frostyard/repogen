@@ -307,9 +307,9 @@ not make the pair atomic
 
 - **Ecosystem**: `gomod` — monitors `go.mod` for dependency updates.
 - **Groups**: each entry has 1 group with `patterns: ["*"]` (`gomod` for
-  `go.mod`, `actions` for the workflows and composite actions), so Dependabot
-  opens at most 1 version-update PR for each entry and run. The group has no
-  `applies-to`, so security updates stay 1 PR each
+  `go.mod`, `actions` for the workflows and composite actions, `pip` for the
+  site lock), so Dependabot opens at most 1 version-update PR for each entry
+  and run. The group has no `applies-to`, so security updates stay 1 PR each
   ([core ADR-0075](https://github.com/frostyard/core/blob/main/docs/adr/0075-batch-routine-pull-requests.md)).
 - **Schedule**: monthly, on the 1st at a time GitHub picks; the schedule
   holds only `interval: monthly`, and each ecosystem has 1 entry
@@ -323,6 +323,10 @@ not make the pair atomic
   `/` (the workflows) and `/.github/actions/*` (the composite actions) from
   1 entry with a `directories` list, so they come in 1 PR, monthly, with
   commit prefix `ci:` and the `dependencies` label.
+- **Ecosystem**: `pip` — keeps the documentation site's Python lock current
+  from `/site` (`requirements.in` compiled to the hash-pinned
+  `requirements.txt` with `uv pip compile`), monthly, with commit prefix
+  `deps:` and the `dependencies` label.
 
 Dependabot respects the `go` directive in `go.mod` and will not propose updates
 requiring a newer Go version. Dependabot PRs trigger the `CI` workflow
