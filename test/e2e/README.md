@@ -17,10 +17,11 @@ make test-integration-quick    # no package rebuild: uses the packages committed
 `make test-integration-quick` requires a usable Docker CLI and daemon. It
 checks both before the suite and exits non-zero with a clear message when the
 CLI is missing or the daemon cannot answer `docker version`; it does not turn
-that case into a skip. The probe caps the whole check at 10s and, if
-`docker version` exits while a child process keeps its stdout/stderr open,
-waits at most 2s more and reports that case distinctly instead of blocking on
-the pipes. Plain `go test ./test` still skips the suite when Docker
+that case into a skip. The Docker command has a 10s deadline and output
+cleanup can take up to 2s after process exit or deadline. A wrapper that
+exits successfully while descendants hold stdout/stderr open yields the
+distinct held-output diagnostic; a nonzero exit still reports the process
+error. Plain `go test ./test` still skips the suite when Docker
 is unavailable, and `go test -short` skips it before probing Docker.
 
 This directory exists as the discoverable e2e entry point
