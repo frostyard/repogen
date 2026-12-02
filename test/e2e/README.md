@@ -14,6 +14,12 @@ make test-integration          # builds test packages, then runs the suite
 make test-integration-quick    # no package rebuild: uses the packages committed in test/fixtures/
 ```
 
+`make test-integration-quick` requires a usable Docker CLI and daemon. It
+checks both before the suite and exits non-zero with a clear message when the
+CLI is missing or the daemon cannot answer `docker version`; it does not turn
+that case into a skip. Plain `go test ./test` still skips the suite when Docker
+is unavailable, and `go test -short` skips it before probing Docker.
+
 This directory exists as the discoverable e2e entry point
 ([ADR-0012](../../docs/adr/0012-acmm-conformance-via-canonical-aliases.md));
 the suite itself lives one level up so `go test ./test` keeps working

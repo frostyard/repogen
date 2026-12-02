@@ -160,7 +160,9 @@ release process is in [RELEASING.md](RELEASING.md).
   packages built in Docker, the integration suite and the release builds.
   `node scripts/check-docs.mjs` checks that every doc is indexed, every
   relative link resolves and every symlink is intact — thresholds in
-  `.coverage-thresholds.json`, `never_relax`. Run `make ci` locally before the first push of a branch
+  `.coverage-thresholds.json`, `never_relax`. The unit tests also enforce that
+  the three `install-release.sh --github-release` examples name the same exact
+  tag and full commit (`test/install_examples_test.go`). Run `make ci` locally before the first push of a branch
   ([core ADR-0083](https://github.com/frostyard/core/blob/main/docs/adr/0083-run-the-ci-gate-locally-as-make-ci.md));
   `make check` is the quick loop while you work.
 - Corrections go to 1 file under `.memory/corrections/` (five-field
@@ -218,7 +220,9 @@ formatting.
 - `make test-integration` — build test packages, then run the e2e suite in
   `test/` (see [test/e2e/README.md](test/e2e/README.md))
 - `make test-integration-quick` — the e2e suite without the package rebuild:
-  it uses the packages committed in `test/fixtures/` (needs Docker)
+  it uses the packages committed in `test/fixtures/` and requires a usable
+  Docker CLI/daemon; it fails before the suite if Docker is missing or
+  unusable. Ordinary `go test` still skips without Docker.
 - `make fmt` — format code with go fmt
 - `make lint` — run golangci-lint at the `mise.toml` pin
 - `make verify` — the non-mutating gate: tidy, vet, gofmt check, lint, docs

@@ -38,7 +38,8 @@ so a Dependabot bump that keeps each action on 1 SHA with its comment passes
 4. `make ci`, the one gate. It runs, in order:
    - `make verify`: `make verify-static` (tidy, vet, gofmt check, `make lint`
      at the mise pin, `node scripts/check-docs.mjs`, `make corrections-check`)
-     then `make test-unit`;
+     then `make test-unit` (including the install-example consistency guard in
+     `test/install_examples_test.go`);
    - `make corrections-base` — with `BASE` set to
      `${{ github.event.pull_request.base.sha }}`, the records in
      `.memory/corrections/` are compared with that commit, so no record is
@@ -51,7 +52,9 @@ so a Dependabot bump that keeps each action on 1 SHA with its comment passes
    - `make test-race` — unit tests with race detection and
      `coverage.txt`;
    - `make test-packages-docker` — builds the test packages in Docker;
-   - `make test-integration`; and
+   - `make test-integration` — first runs the Docker-free quick-target
+     regression, which proves the quick target fails when Docker is missing
+     or unusable, then the suite; and
    - `make build-cross` — the linux amd64 and arm64 release builds.
 
    `make docs-check` keeps the docs gate of
@@ -336,7 +339,7 @@ automatically, providing CI validation before merge.
 | `make test` | Run unit + integration tests |
 | `make test-unit` | Unit tests only (`go test -short`) |
 | `make test-integration` | Build test packages, then run integration tests |
-| `make test-integration-quick` | Integration tests without the package rebuild, on the packages committed in `test/fixtures/` (needs Docker) |
+| `make test-integration-quick` | Integration tests without the package rebuild, on the packages committed in `test/fixtures/`; requires a usable Docker CLI/daemon and fails before the suite if it is missing or unusable |
 | `make test-packages` | Build test packages locally |
 | `make test-packages-docker` | Build test fixtures in Docker containers |
 | `make test-race` | Unit tests with the race detector and `coverage.txt` |

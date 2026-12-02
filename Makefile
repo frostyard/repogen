@@ -1,4 +1,4 @@
-.PHONY: all build test test-unit test-integration test-integration-quick test-packages test-packages-docker clean install uninstall fmt deps help lint lint-version-check tidy-check vet fmt-check docs-check corrections-check corrections-base verify-static verify check vuln test-race build-cross ci svu-version-check bump-main-check bump site site-serve
+.PHONY: all build test test-unit test-integration test-integration-quick test-integration-quick-docker-test test-packages test-packages-docker clean install uninstall fmt deps help lint lint-version-check tidy-check vet fmt-check docs-check corrections-check corrections-base verify-static verify check vuln test-race build-cross ci svu-version-check bump-main-check bump site site-serve
 
 GO ?= go
 GOFMT ?= gofmt
@@ -45,15 +45,23 @@ test-packages-docker:
 	@docker run --rm -v $(PWD):/work -w /work debian:bookworm bash -c "apt-get update -qq && apt-get install -y -qq dpkg-dev > /dev/null 2>&1 && ./test/build-test-packages.sh"
 	@echo "✓ All test packages built successfully"
 
-# Run integration tests (requires Docker)
-test-integration: test-packages
+# Run integration tests (requires Docker). The Docker-free regression first
+# proves that the quick target fails when Docker is missing or unusable.
+test-integration: test-packages test-integration-quick-docker-test
 	@echo "Running integration tests..."
 	@go test -v -timeout 15m ./test
 
-# Integration tests without the package rebuild: uses the packages already in test/fixtures (requires Docker)
+# Integration tests without the package rebuild: uses the packages already in
+# test/fixtures. Requires a usable Docker CLI/daemon and fails before the suite
+# when it is missing or unusable; ordinary go test still skips.
 test-integration-quick:
 	@echo "Running integration tests (quick: no package rebuild)..."
-	@$(GO) test -v -timeout 15m ./test
+	@REPOGEN_REQUIRE_DOCKER=1 $(GO) test -v -timeout 15m -count=1 ./test
+
+# Regression for the quick target's Docker requirement. It drives the real
+# target with controlled missing/unusable Docker and must pass without Docker.
+test-integration-quick-docker-test:
+	@./test/integration-quick-docker-test.sh
 
 # Clean build artifacts and test outputs
 clean:
