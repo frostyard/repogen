@@ -117,18 +117,6 @@ func parsePKGINFO(data []byte) (*models.Package, error) {
 
 		// Map fields to Package struct
 		switch key {
-		case "pkgname":
-			pkg.Name = value
-		case "pkgver":
-			pkg.Version = value
-		case "pkgdesc":
-			pkg.Description = value
-		case "url":
-			pkg.Homepage = value
-		case "license":
-			pkg.License = value
-		case "arch":
-			pkg.Architecture = value
 		case "packager":
 			pkg.Maintainer = value
 		case "depend":
@@ -143,7 +131,9 @@ func parsePKGINFO(data []byte) (*models.Package, error) {
 			pkg.Metadata["InstalledSize"] = value
 		default:
 			// Store other fields in metadata
-			pkg.Metadata[key] = value
+			if !utils.ApplyPackageField(pkg, key, value) {
+				pkg.Metadata[key] = value
+			}
 		}
 	}
 
