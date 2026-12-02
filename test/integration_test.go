@@ -18,9 +18,16 @@ func TestIntegration(t *testing.T) {
 		t.Skip("Skipping integration tests in short mode")
 	}
 
-	// Check if Docker is available
-	if !isDockerAvailable() {
-		t.Skip("Docker not available, skipping integration tests")
+	// Check if Docker is available. The quick Make target requires it and
+	// fails before the suite when it is missing or unusable; ordinary go test
+	// keeps the historical skip.
+	dockerErr := dockerAvailabilityError()
+	if os.Getenv("REPOGEN_REQUIRE_DOCKER") == "1" {
+		if dockerErr != nil {
+			t.Fatalf("Docker is required for make test-integration-quick: %v", dockerErr)
+		}
+	} else if dockerErr != nil {
+		t.Skipf("Docker not available, skipping integration tests: %v", dockerErr)
 	}
 
 	// Get project root
@@ -889,9 +896,26 @@ func verifyAPKChecksums(t *testing.T, projectRoot, testDir string) {
 
 // Helper functions
 
-func isDockerAvailable() bool {
-	cmd := exec.Command("docker", "version")
-	return cmd.Run() == nil
+// dockerAvailabilityError probes a usable Docker CLI and daemon. It is
+// bounded so a hung daemon cannot hold the quick target, and it distinguishes
+// a missing CLI from a CLI whose daemon is not usable.
+func dockerAvailabilityError() error {
+	dockerPath, err := exec.LookPath("docker")
+	if err != nil {
+		return fmt.Errorf("docker CLI not found in PATH: %w", err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, dockerPath, "version")
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		if ctx.Err() == context.DeadlineExceeded {
+			return fmt.Errorf("docker daemon did not answer `docker version` within 10s")
+		}
+		return fmt.Errorf("docker daemon is not usable (`docker version` failed): %w: %s", err, strings.TrimSpace(string(output)))
+	}
+	return nil
 }
 
 func getProjectRoot() (string, error) {
