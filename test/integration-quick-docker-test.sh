@@ -15,6 +15,23 @@ FAIL=0
 pass() { printf 'ok - %s\n' "$1"; PASS=$((PASS + 1)); }
 fail() { printf 'not ok - %s\n' "$1" >&2; FAIL=$((FAIL + 1)); }
 
+recipe_body() {
+    awk -v target="$1" '$0 == target ":" { printing = 1; next } printing && /^[^[:space:]]/ { exit } printing { print }' "$root/Makefile"
+}
+
+# The quick recipe must bypass Go's test cache so the Docker probe and suite run
+# every time; canonical integration stays cacheable.
+if grep -Fq -- '-count=1' <<<"$(recipe_body test-integration-quick)"; then
+    pass 'quick recipe passes -count=1'
+else
+    fail 'quick recipe does not pass -count=1'
+fi
+if grep -Fq -- '-count=1' <<<"$(recipe_body test-integration)"; then
+    fail 'canonical test-integration recipe must not pass -count=1'
+else
+    pass 'canonical test-integration recipe stays cacheable'
+fi
+
 expect_quick_failure() { # name path expected-diagnostic
     local name=$1 path=$2 expected=$3 log="$tmp/$1.log"
     if env PATH="$path" GO="$go_bin" CGO_ENABLED=0 "$make_bin" -C "$root" test-integration-quick >"$log" 2>&1; then
@@ -41,6 +58,15 @@ exit 1
 EOF
 chmod +x "$tmp/unusable/docker"
 expect_quick_failure 'unusable daemon' "$tmp/unusable:$PATH" 'docker daemon is not usable'
+
+# A CLI that starts but whose daemon never answers the bounded probe.
+mkdir -p "$tmp/hung"
+cat >"$tmp/hung/docker" <<'EOF'
+#!/bin/sh
+exec sleep 30
+EOF
+chmod +x "$tmp/hung/docker"
+expect_quick_failure 'hung daemon' "$tmp/hung:$PATH" 'docker daemon did not answer `docker version` within 10s'
 
 # No docker executable anywhere on PATH. Keep only the commands this target
 # and the Go tool need, so the probe cannot find a real CLI later in PATH.

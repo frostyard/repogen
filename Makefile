@@ -56,7 +56,7 @@ test-integration: test-packages test-integration-quick-docker-test
 # when it is missing or unusable; ordinary go test still skips.
 test-integration-quick:
 	@echo "Running integration tests (quick: no package rebuild)..."
-	@REPOGEN_REQUIRE_DOCKER=1 $(GO) test -v -timeout 15m ./test
+	@REPOGEN_REQUIRE_DOCKER=1 $(GO) test -v -timeout 15m -count=1 ./test
 
 # Regression for the quick target's Docker requirement. It drives the real
 # target with controlled missing/unusable Docker and must pass without Docker.
