@@ -3,6 +3,7 @@ package test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -898,7 +899,8 @@ func verifyAPKChecksums(t *testing.T, projectRoot, testDir string) {
 
 // dockerAvailabilityError probes a usable Docker CLI and daemon. It is
 // bounded so a hung daemon cannot hold the quick target, and it distinguishes
-// a missing CLI from a CLI whose daemon is not usable.
+// a missing CLI, a CLI whose daemon is not usable, a daemon that misses the
+// deadline, and a probe whose output pipe is held open by a child process.
 func dockerAvailabilityError() error {
 	dockerPath, err := exec.LookPath("docker")
 	if err != nil {
@@ -908,12 +910,19 @@ func dockerAvailabilityError() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, dockerPath, "version")
+	// A wrapper can exit while a child it started keeps stdout/stderr open. Bound
+	// the wait for those pipes so the probe cannot outlive the deadline by much.
+	cmd.WaitDelay = 2 * time.Second
 	output, err := cmd.CombinedOutput()
 	if err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
+		switch {
+		case errors.Is(err, exec.ErrWaitDelay):
+			return fmt.Errorf("docker version exited but left its output open (a child process still holds stdout/stderr)")
+		case ctx.Err() == context.DeadlineExceeded:
 			return fmt.Errorf("docker daemon did not answer `docker version` within 10s")
+		default:
+			return fmt.Errorf("docker daemon is not usable (`docker version` failed): %w: %s", err, strings.TrimSpace(string(output)))
 		}
-		return fmt.Errorf("docker daemon is not usable (`docker version` failed): %w: %s", err, strings.TrimSpace(string(output)))
 	}
 	return nil
 }

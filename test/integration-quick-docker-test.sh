@@ -8,25 +8,57 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 make_bin="$(command -v make)"
 go_bin="${GO:-$(command -v go)}"
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+held_output_pid_file="$tmp/held-output-child.pid"
+cleanup_held_output() {
+    if [[ -f "$held_output_pid_file" ]]; then
+        kill "$(cat "$held_output_pid_file")" 2>/dev/null || true
+        rm -f "$held_output_pid_file"
+    fi
+}
+cleanup() {
+    cleanup_held_output
+    rm -rf "$tmp"
+}
+trap cleanup EXIT
 
 PASS=0
 FAIL=0
 pass() { printf 'ok - %s\n' "$1"; PASS=$((PASS + 1)); }
 fail() { printf 'not ok - %s\n' "$1" >&2; FAIL=$((FAIL + 1)); }
 
+# recipe_body prints a target's recipe lines. It matches the target header even
+# when prerequisites follow the colon, and exits at the next target header.
 recipe_body() {
-    awk -v target="$1" '$0 == target ":" { printing = 1; next } printing && /^[^[:space:]]/ { exit } printing { print }' "$root/Makefile"
+    awk -v target="$1" '
+        printing && /^[^[:space:]]/ { exit }
+        printing { print; next }
+        /^[^[:space:]]/ {
+            name = $1
+            sub(/:.*/, "", name)
+            if (name == target) {
+                printing = 1
+            }
+        }
+    ' "$root/Makefile"
 }
 
+body_has_content() { grep -q '[^[:space:]]' <<<"$1"; }
+
 # The quick recipe must bypass Go's test cache so the Docker probe and suite run
-# every time; canonical integration stays cacheable.
-if grep -Fq -- '-count=1' <<<"$(recipe_body test-integration-quick)"; then
+# every time; canonical integration stays cacheable. An absent or empty recipe
+# body fails the assertion instead of passing vacuously.
+quick_body="$(recipe_body test-integration-quick)"
+if ! body_has_content "$quick_body"; then
+    fail 'quick recipe body is missing or empty'
+elif grep -Fq -- '-count=1' <<<"$quick_body"; then
     pass 'quick recipe passes -count=1'
 else
     fail 'quick recipe does not pass -count=1'
 fi
-if grep -Fq -- '-count=1' <<<"$(recipe_body test-integration)"; then
+canonical_body="$(recipe_body test-integration)"
+if ! body_has_content "$canonical_body"; then
+    fail 'canonical test-integration recipe body is missing or empty'
+elif grep -Fq -- '-count=1' <<<"$canonical_body"; then
     fail 'canonical test-integration recipe must not pass -count=1'
 else
     pass 'canonical test-integration recipe stays cacheable'
@@ -66,7 +98,36 @@ cat >"$tmp/hung/docker" <<'EOF'
 exec sleep 30
 EOF
 chmod +x "$tmp/hung/docker"
-expect_quick_failure 'hung daemon' "$tmp/hung:$PATH" 'docker daemon did not answer `docker version` within 10s'
+expect_quick_failure 'hung daemon' "$tmp/hung:$PATH" "docker daemon did not answer \`docker version\` within 10s"
+
+# A short-lived wrapper that exits while a child it started keeps stdout/stderr
+# open. The probe must bound the pipe wait instead of blocking until the child
+# exits, and must report that case distinctly. `timeout` keeps a regression from
+# hanging this test until the child's sleep ends.
+mkdir -p "$tmp/held-output"
+cat >"$tmp/held-output/docker" <<EOF
+#!/bin/sh
+sleep 30 &
+echo \$! > "$held_output_pid_file"
+exit 0
+EOF
+chmod +x "$tmp/held-output/docker"
+held_output_start=$(date +%s)
+if timeout 20s env PATH="$tmp/held-output:$PATH" GO="$go_bin" CGO_ENABLED=0 "$make_bin" -C "$root" test-integration-quick >"$tmp/held-output.log" 2>&1; then
+    fail 'held-open output: quick target unexpectedly passed'
+elif ! grep -Fq 'Docker is required for make test-integration-quick' "$tmp/held-output.log"; then
+    fail 'held-open output: missing required-Docker diagnostic'
+elif ! grep -Fq 'docker version exited but left its output open' "$tmp/held-output.log"; then
+    fail 'held-open output: missing bounded-pipe diagnostic'
+else
+    held_output_elapsed=$(( $(date +%s) - held_output_start ))
+    if (( held_output_elapsed > 15 )); then
+        fail "held-open output: quick target took ${held_output_elapsed}s, expected the bounded pipe wait"
+    else
+        pass "held-open output: quick target fails distinctly after ${held_output_elapsed}s"
+    fi
+fi
+cleanup_held_output
 
 # No docker executable anywhere on PATH. Keep only the commands this target
 # and the Go tool need, so the probe cannot find a real CLI later in PATH.

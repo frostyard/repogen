@@ -10,8 +10,13 @@ import (
 )
 
 var installReleaseExamplePattern = regexp.MustCompile(`install-release\.sh\s+--github-release\s+(\S+)\s+(\S+)`)
+
+// installReleaseTagPattern accepts an exact vMAJOR.MINOR.PATCH release tag with
+// an optional prerelease suffix, for example v1.2.3-rc.1.
 var installReleaseTagPattern = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$`)
 var fullCommitPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
+const installTagDiagnostic = "is not an exact vMAJOR.MINOR.PATCH release tag with an optional prerelease suffix"
 
 var requiredInstallExampleFiles = []string{
 	"README.md",
@@ -44,7 +49,7 @@ func checkInstallExamples(root string) error {
 		}
 		tag, commit := matches[0][1], matches[0][2]
 		if !installReleaseTagPattern.MatchString(tag) {
-			return fmt.Errorf("%s: install example tag %q is not an exact vMAJOR.MINOR.PATCH release tag", file, tag)
+			return fmt.Errorf("%s: install example tag %q %s", file, tag, installTagDiagnostic)
 		}
 		if !fullCommitPattern.MatchString(commit) {
 			return fmt.Errorf("%s: install example commit %q is not a full lowercase 40-character commit", file, commit)
@@ -115,6 +120,12 @@ func TestInstallReleaseExampleDriftIsRejected(t *testing.T) {
 		wantErr string
 	}{
 		{"matching examples", all(tag, commit), ""},
+		{"matching prerelease example", all("v9.9.9-rc.1", commit), ""},
+		{"malformed tag", func() map[string]string {
+			out := all(tag, commit)
+			out[requiredInstallExampleFiles[0]] = line("v9.9", commit)
+			return out
+		}(), installTagDiagnostic},
 		{"tag drift", func() map[string]string {
 			out := all(tag, commit)
 			out[requiredInstallExampleFiles[1]] = line("v9.9.10", commit)
