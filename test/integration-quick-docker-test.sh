@@ -26,6 +26,24 @@ FAIL=0
 pass() { printf 'ok - %s\n' "$1"; PASS=$((PASS + 1)); }
 fail() { printf 'not ok - %s\n' "$1" >&2; FAIL=$((FAIL + 1)); }
 
+# The held-output case bounds the target with `timeout 20s`, so a supported
+# timeout (one that accepts "20s" and exits 124 on expiry) must exist before
+# any probe runs. Without it a hung target would hang this test, and a missing
+# command would surface as a misleading Docker diagnostic. Stock macOS has no
+# such command; GNU coreutils provides it (on macOS often as gtimeout).
+timeout_ok=0
+if command -v timeout >/dev/null 2>&1; then
+    timeout_status=0
+    if timeout 1s true >/dev/null 2>&1; then
+        timeout 0.1s sleep 5 >/dev/null 2>&1 || timeout_status=$?
+        (( timeout_status == 124 )) && timeout_ok=1
+    fi
+fi
+if (( timeout_ok == 0 )); then
+    echo "integration-quick-docker-test: a GNU coreutils-compatible 'timeout' command is required to bound the probe cases (on macOS: brew install coreutils and put it on PATH, e.g. as 'timeout' or via gnubin); 'timeout' is missing or does not exit 124 on expiry" >&2
+    exit 1
+fi
+
 # recipe_body prints a target's recipe lines. It matches the target header even
 # when prerequisites follow the colon, and exits at the next target header.
 recipe_body() {
@@ -113,19 +131,24 @@ exit 0
 EOF
 chmod +x "$tmp/held-output/docker"
 held_output_start=$(date +%s)
-if timeout 20s env PATH="$tmp/held-output:$PATH" GO="$go_bin" CGO_ENABLED=0 "$make_bin" -C "$root" test-integration-quick >"$tmp/held-output.log" 2>&1; then
+held_output_status=0
+timeout 20s env PATH="$tmp/held-output:$PATH" GO="$go_bin" CGO_ENABLED=0 "$make_bin" -C "$root" test-integration-quick >"$tmp/held-output.log" 2>&1 || held_output_status=$?
+held_output_elapsed=$(( $(date +%s) - held_output_start ))
+if (( held_output_status == 0 )); then
     fail 'held-open output: quick target unexpectedly passed'
+elif (( held_output_status == 124 )); then
+    # A genuine outer timeout: the probe no longer bounds the pipe wait, so
+    # the target hung until `timeout` stopped it. Report that directly rather
+    # than as a missing Docker diagnostic, which would hide the regression.
+    fail "held-open output: quick target hit the 20s outer timeout after ${held_output_elapsed}s, expected the bounded pipe wait to fail sooner"
 elif ! grep -Fq 'Docker is required for make test-integration-quick' "$tmp/held-output.log"; then
     fail 'held-open output: missing required-Docker diagnostic'
 elif ! grep -Fq 'docker version exited but left its output open' "$tmp/held-output.log"; then
     fail 'held-open output: missing bounded-pipe diagnostic'
+elif (( held_output_elapsed > 15 )); then
+    fail "held-open output: quick target took ${held_output_elapsed}s, expected the bounded pipe wait"
 else
-    held_output_elapsed=$(( $(date +%s) - held_output_start ))
-    if (( held_output_elapsed > 15 )); then
-        fail "held-open output: quick target took ${held_output_elapsed}s, expected the bounded pipe wait"
-    else
-        pass "held-open output: quick target fails distinctly after ${held_output_elapsed}s"
-    fi
+    pass "held-open output: quick target fails distinctly after ${held_output_elapsed}s"
 fi
 cleanup_held_output
 
