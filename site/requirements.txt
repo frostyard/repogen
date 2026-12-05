@@ -201,7 +201,10 @@ click==8.5.0 \
 colorama==0.4.6 \
     --hash=sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44 \
     --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
-    # via mkdocs-materialx
+    # via
+    #   mkdocs
+    #   mkdocs-materialx
+    #   properdocs
 ghp-import==2.1.0 \
     --hash=sha256:8337dd7b50877f163d4c0289bc1f1c7f127550241988d568c1db512c4324a619 \
     --hash=sha256:9c535c4c61193c2df8871222567d7fd7e5014d835f97dc7b7439069e2413d343
@@ -333,9 +336,9 @@ mkdocs==1.6.1 \
     # via
     #   mkdocs-document-dates
     #   mkdocs-materialx
-mkdocs-document-dates==3.8.7 \
-    --hash=sha256:9f9f699ad08080e1e8b5199820350d43e8c358c1de53bb6ef386bb360316eb9f \
-    --hash=sha256:da03b4fcc5f94689a92791e96ff4b38cb967b6abce8a3a465fee849451aa5f1f
+mkdocs-document-dates==3.9.0 \
+    --hash=sha256:542f469cca38514f13e800fc5e11f46de8c327b1f7805c30f7395f3b5af1f6e4 \
+    --hash=sha256:84038f63f0b4b2398ca2b7106962770821e7827c9dbfdd67823ca7fdade94875
     # via mkdocs-materialx
 mkdocs-get-deps==0.2.2 \
     --hash=sha256:8ee8d5f316cdbbb2834bc1df6e69c08fe769a83e040060de26d3c19fad3599a1 \
@@ -345,17 +348,17 @@ mkdocs-material-extensions==1.3.1 \
     --hash=sha256:10c9511cea88f568257f960358a467d12b970e1f7b2c0e5fb2bb48cab1928443 \
     --hash=sha256:adff8b62700b25cb77b53358dad940f3ef973dd6db797907c49e3c2ef3ab4e31
     # via mkdocs-materialx
-mkdocs-materialx==10.2.0 \
-    --hash=sha256:4ad6009fde5bdb59d2b98cabe1ee5f872aaf23470ed6c2ff29b7541f587a6a31 \
-    --hash=sha256:a912eb1ae76b7aa4c912995baa936f4acc17f06078c0f604f87757d18155c14f
-    # via -r requirements.in
+mkdocs-materialx==10.2.3 \
+    --hash=sha256:2e1f85d612b3d814d954272cfa822142104dfb90e8a1adea98eb144f0d74c4b4 \
+    --hash=sha256:ca48166549639f363cd30fc621815e86a2f34d9aada48bf6d10ea46acd269ef9
+    # via -r site/requirements.in
 packaging==26.3 \
     --hash=sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79 \
     --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c
     # via
     #   mkdocs
     #   properdocs
-pagefind[extended]==1.5.2 \
+pagefind==1.5.2 \
     --hash=sha256:6c4086ad9eaa7e8f863085652f6b1093549b1737848d946daa0706ee57f778d1 \
     --hash=sha256:fffddd6e2016b06bdca83b83d4ac4bef379cf0559f05ecdb6908a8729a27dbf3
     # via mkdocs-materialx
