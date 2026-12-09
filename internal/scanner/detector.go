@@ -54,23 +54,19 @@ func DetectPackageType(path string) (PackageType, error) {
 
 	// Check for Pacman package (.pkg.tar.zst, .pkg.tar.xz, .pkg.tar.gz, .pkg.tar)
 	if strings.Contains(basename, ".pkg.tar.") {
-		// Check compression format
-		if bytes.HasPrefix(header, zstdMagic) || strings.HasSuffix(basename, ".pkg.tar.zst") {
-			return TypePacman, nil
-		}
-		if bytes.HasPrefix(header, xzMagic) || strings.HasSuffix(basename, ".pkg.tar.xz") {
-			return TypePacman, nil
-		}
-		if bytes.HasPrefix(header, gzipMagic) && strings.HasSuffix(basename, ".pkg.tar.gz") {
-			return TypePacman, nil
-		}
-		if strings.HasSuffix(basename, ".pkg.tar") {
+		// Check compression format: zstd, xz, gzip (which needs the matching
+		// suffix) or the uncompressed bare name
+		if bytes.HasPrefix(header, zstdMagic) || strings.HasSuffix(basename, ".pkg.tar.zst") ||
+			bytes.HasPrefix(header, xzMagic) || strings.HasSuffix(basename, ".pkg.tar.xz") ||
+			(bytes.HasPrefix(header, gzipMagic) && strings.HasSuffix(basename, ".pkg.tar.gz")) ||
+			strings.HasSuffix(basename, ".pkg.tar") {
 			return TypePacman, nil
 		}
 	}
 
-	// Check for Homebrew bottle (filename pattern)
-	if strings.Contains(basename, ".bottle.tar.gz") || strings.Contains(basename, ".bottle.tar") {
+	// Check for Homebrew bottle (filename pattern); every .bottle.tar.gz name
+	// already contains .bottle.tar
+	if strings.Contains(basename, ".bottle.tar") {
 		return TypeHomebrewBottle, nil
 	}
 
