@@ -88,7 +88,8 @@ func TestDetectPackageTypeLadder(t *testing.T) {
 		{"pacman compound name reaches the trailing suffix branch", "a.pkg.tar.extra.pkg.tar", charPlain, TypePacman},
 		{"pacman compound name with gzip magic", "a.pkg.tar.extra.pkg.tar.gz", charGzipMagic, TypePacman},
 		{"pacman compound name with zstd suffix", "a.pkg.tar.extra.pkg.tar.zst", charPlain, TypePacman},
-		{"pacman suffixes are case-sensitive", "a.pkg.tar.b.PKG.TAR.ZST", charPlain, TypeUnknown},
+		{"pacman zstd suffix is case-sensitive", "a.pkg.tar.b.PKG.TAR.ZST", charPlain, TypeUnknown},
+		{"pacman xz suffix is case-sensitive", "a.pkg.tar.b.PKG.TAR.XZ", charPlain, TypeUnknown},
 
 		// Precedence over the later branches: the pacman suffix or magic wins
 		// over a homebrew substring and a sysext suffix in the same name.
