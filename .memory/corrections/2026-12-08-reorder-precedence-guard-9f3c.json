@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-08",
+  "scope": "scanner package type detection precedence",
+  "correction": "DetectPackageType must keep its branch order: the pacman magic and suffix checks decide before a homebrew \".bottle.tar\" substring and before a sysext .raw suffix, and homebrew decides before sysext; a reorder of any of these silently reclassifies a file whose name matches both branches, so the ladder tests must pin each overlap and not only each branch on its own",
+  "evidence": "internal/scanner/detector_test.go TestDetectPackageTypeLadder: pacman_suffix_wins_over_a_homebrew_substring (x.bottle.tar.pkg.tar.zst), pacman_magic_wins_over_a_sysext_suffix (image.pkg.tar.x.raw) and homebrew_wins_over_a_sysext_suffix (tool.bottle.tar.raw); each case fails on its precedence-reversal mutant in a disposable worktree (homebrew check moved before pacman, sysext check moved before pacman, sysext check moved before homebrew) and passes against the base detector and the final head of groom/package-type-detection",
+  "promoted_to": "internal/scanner/detector_test.go"
+}
