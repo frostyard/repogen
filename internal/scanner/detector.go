@@ -55,7 +55,9 @@ func DetectPackageType(path string) (PackageType, error) {
 	// Check for Pacman package (.pkg.tar.zst, .pkg.tar.xz, .pkg.tar.gz, .pkg.tar)
 	if strings.Contains(basename, ".pkg.tar.") {
 		// Check compression format: zstd, xz, gzip (which needs the matching
-		// suffix) or the uncompressed bare name
+		// suffix) or the trailing .pkg.tar branch, which the containment guard
+		// above still gates: a bare x.pkg.tar never gets here, a compound name
+		// such as a.pkg.tar.extra.pkg.tar does
 		if bytes.HasPrefix(header, zstdMagic) || strings.HasSuffix(basename, ".pkg.tar.zst") ||
 			bytes.HasPrefix(header, xzMagic) || strings.HasSuffix(basename, ".pkg.tar.xz") ||
 			(bytes.HasPrefix(header, gzipMagic) && strings.HasSuffix(basename, ".pkg.tar.gz")) ||

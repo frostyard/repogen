@@ -66,11 +66,13 @@ func TestDetectPackageTypeLadder(t *testing.T) {
 		{"apk gzip magic and extension", "tool-1.0.apk", charGzipMagic, TypeApk},
 		{"apk extension without gzip magic", "tool-1.0.apk", charPlain, TypeUnknown},
 		{"apk gzip magic without extension", "tool-1.0.apkgz", charGzipMagic, TypeUnknown},
-		{"apk extension beats pacman-shaped name", "tool.pkg.tar.apk", charGzipMagic, TypeApk},
+		{"apk extension decides a gzip file with a pacman-shaped name", "tool.pkg.tar.apk", charGzipMagic, TypeApk},
 
 		// Pacman: the name must contain ".pkg.tar." first; inside that guard
 		// zstd/xz magic, the matching suffix, gzip magic plus the gzip
-		// suffix, or a trailing ".pkg.tar" decides.
+		// suffix, or a trailing ".pkg.tar" decides. The trailing suffix still
+		// needs the guard: a bare x.pkg.tar never reaches it, while a compound
+		// name such as a.pkg.tar.extra.pkg.tar does.
 		{"pacman zstd magic and suffix", "pkg-1.0-1-x86_64.pkg.tar.zst", charZstdMagic, TypePacman},
 		{"pacman zstd magic alone", "pkg-1.0-1-x86_64.pkg.tar.zzz", charZstdMagic, TypePacman},
 		{"pacman zstd suffix alone", "pkg-1.0-1-x86_64.pkg.tar.zst", charPlain, TypePacman},
@@ -86,6 +88,12 @@ func TestDetectPackageTypeLadder(t *testing.T) {
 		{"pacman compound name reaches the trailing suffix branch", "a.pkg.tar.extra.pkg.tar", charPlain, TypePacman},
 		{"pacman compound name with gzip magic", "a.pkg.tar.extra.pkg.tar.gz", charGzipMagic, TypePacman},
 		{"pacman compound name with zstd suffix", "a.pkg.tar.extra.pkg.tar.zst", charPlain, TypePacman},
+		{"pacman suffixes are case-sensitive", "a.pkg.tar.b.PKG.TAR.ZST", charPlain, TypeUnknown},
+
+		// Precedence over the later branches: the pacman suffix or magic wins
+		// over a homebrew substring and a sysext suffix in the same name.
+		{"pacman suffix wins over a homebrew substring", "x.bottle.tar.pkg.tar.zst", charPlain, TypePacman},
+		{"pacman magic wins over a sysext suffix", "image.pkg.tar.x.raw", charZstdMagic, TypePacman},
 
 		// Fall-through inside the pacman guard goes on to the later branches.
 		{"pacman guard falls through to homebrew", "app.pkg.tar.bottle.tar.gz", charGzipMagic, TypeHomebrewBottle},
@@ -95,6 +103,8 @@ func TestDetectPackageTypeLadder(t *testing.T) {
 		{"homebrew bottle tar gz substring", "tool-1.0-x86_64_linux.bottle.tar.gz", charPlain, TypeHomebrewBottle},
 		{"homebrew bottle tar substring", "tool-1.0-x86_64_linux.bottle.tar", charPlain, TypeHomebrewBottle},
 		{"homebrew substring anywhere in the name", "tool.bottle.tar.copy.bin", charPlain, TypeHomebrewBottle},
+		{"homebrew wins over a sysext suffix", "tool.bottle.tar.raw", charPlain, TypeHomebrewBottle},
+		{"homebrew substrings are case-sensitive", "tool.BOTTLE.TAR.gz", charPlain, TypeUnknown},
 		{"homebrew needs the bottle marker", "tool-1.0-x86_64_linux.tar.gz", charGzipMagic, TypeUnknown},
 
 		// Sysext: filename suffixes only, after pacman.
