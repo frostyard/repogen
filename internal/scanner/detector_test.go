@@ -85,6 +85,7 @@ func TestDetectPackageTypeLadder(t *testing.T) {
 		{"pacman gzip suffix without gzip magic", "pkg-1.0-1-x86_64.pkg.tar.gz", charPlain, TypeUnknown},
 		{"pacman bare name fails the containment guard", "pkg-1.0-1-x86_64.pkg.tar", charGzipMagic, TypeUnknown},
 		{"pacman bare name with zstd magic fails the containment guard", "pkg-1.0-1-x86_64.pkg.tar", charZstdMagic, TypeUnknown},
+		{"pacman containment guard is case-sensitive", "x.PKG.TAR.zzz", charZstdMagic, TypeUnknown},
 		{"pacman compound name reaches the trailing suffix branch", "a.pkg.tar.extra.pkg.tar", charPlain, TypePacman},
 		{"pacman compound name with gzip magic", "a.pkg.tar.extra.pkg.tar.gz", charGzipMagic, TypePacman},
 		{"pacman compound name with zstd suffix", "a.pkg.tar.extra.pkg.tar.zst", charPlain, TypePacman},
