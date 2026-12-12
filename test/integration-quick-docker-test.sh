@@ -118,6 +118,18 @@ EOF
 chmod +x "$tmp/hung/docker"
 expect_quick_failure 'hung daemon' "$tmp/hung:$PATH" "docker daemon did not answer \`docker version\` within 10s"
 
+# GNU coreutils `timeout` reserves 125, 126 and 127 for its own failures, and
+# the target's log then holds nothing about Docker. Name the wrapper status so
+# a broken wrapper is not reported as a missing Docker diagnostic.
+timeout_wrapper_meaning() {
+    case "$1" in
+        125) printf 'the timeout wrapper itself failed' ;;
+        126) printf 'the command could not be invoked' ;;
+        127) printf 'the command was not found' ;;
+        *) printf 'unknown wrapper status' ;;
+    esac
+}
+
 # A short-lived wrapper that exits while a child it started keeps stdout/stderr
 # open. The probe must bound the pipe wait instead of blocking until the child
 # exits, and must report that case distinctly. `timeout` keeps a regression from
@@ -141,6 +153,10 @@ elif (( held_output_status == 124 )); then
     # the target hung until `timeout` stopped it. Report that directly rather
     # than as a missing Docker diagnostic, which would hide the regression.
     fail "held-open output: quick target hit the 20s outer timeout after ${held_output_elapsed}s, expected the bounded pipe wait to fail sooner"
+elif (( held_output_status >= 125 && held_output_status <= 127 )); then
+    # The outer `timeout` never ran the target, so its log cannot be asserted
+    # on: report the exact wrapper status instead of the missing-Docker case.
+    fail "held-open output: outer timeout wrapper exited ${held_output_status} ($(timeout_wrapper_meaning "$held_output_status")), so the quick target never ran and there is no Docker log to assert on"
 elif ! grep -Fq 'Docker is required for make test-integration-quick' "$tmp/held-output.log"; then
     fail 'held-open output: missing required-Docker diagnostic'
 elif ! grep -Fq 'docker version exited but left its output open' "$tmp/held-output.log"; then
