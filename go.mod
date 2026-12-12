@@ -1,6 +1,6 @@
 module github.com/frostyard/repogen
 
-go 1.27.5
+go 1.27.4
 
 require (
 	github.com/ProtonMail/go-crypto v1.5.2
