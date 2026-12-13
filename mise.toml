@@ -7,6 +7,6 @@ idiomatic_version_file_enable_tools = ["go"]
 lockfile = true
 
 [tools]
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 node = "24.22.2"
 svu = "3.4.1"
