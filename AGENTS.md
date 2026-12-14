@@ -102,7 +102,7 @@ release process is in [RELEASING.md](RELEASING.md).
 - Tag format: annotated `vMAJOR.MINOR.PATCH` ([RELEASING.md](RELEASING.md));
   one series, `v0.x`.
 - How a release starts: the tag push runs `.github/workflows/release.yml`
-  (GoReleaser `v2.18.1`), which publishes `repogen-linux-amd64`,
+  (GoReleaser `v2.20.6`), which publishes `repogen-linux-amd64`,
   `repogen-linux-arm64` and `SHA256SUMS`.
 - Who tags: Brian. Agents never tag, push tags, run `make bump` or release.
 - Version rule: `.svu.yml` sets `tag.prefix: "v"` and
