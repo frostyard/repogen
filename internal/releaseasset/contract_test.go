@@ -238,7 +238,7 @@ func TestRepositoryReleaseContractHasOnePinnedPublisherAndVerifiedConsumer(t *te
 		}
 	}
 	for _, required := range []string{
-		"version: v2.18.1",
+		"version: v2.20.6",
 	} {
 		if !strings.Contains(release, required) {
 			t.Fatalf("authoritative release workflow lacks %q", required)
