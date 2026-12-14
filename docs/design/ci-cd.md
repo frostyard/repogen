@@ -11,7 +11,7 @@ Runs on pull requests, pushes to `main` and merge-queue entries
 workflow sets top-level `permissions: contents: read` (least privilege). Every
 external action is pinned to a full 40-character commit SHA with a trailing
 `# vX.Y.Z` comment: `actions/checkout` v7.0.1, `actions/setup-go` v7.1.0,
-`jdx/mise-action` v5.4.0, `codecov/codecov-action` v7.1.1
+`jdx/mise-action` v5.6.0, `codecov/codecov-action` v7.1.1
 ([core ADR-0021](https://github.com/frostyard/core/blob/main/docs/adr/0021-sha-pinned-actions-and-least-privilege-ci.md)).
 `release.yml` and `site.yml` follow the same rule. Baseline B5
 (`internal/baseline`) checks every `uses:` pin in `.github/workflows/` and
