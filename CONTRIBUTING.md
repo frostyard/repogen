@@ -1,8 +1,7 @@
 # Contributing to repogen
 
 repogen is a command-line tool that turns a directory of packages into a package
-repository, signed if you give it a key, that any web server can host. It started
-as a fork of
+repository that any web server can host. It started as a fork of
 `ralt/repogen`: open pull requests and report problems at
 [frostyard/repogen](https://github.com/frostyard/repogen), not upstream.
 
