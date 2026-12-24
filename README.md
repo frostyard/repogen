@@ -89,7 +89,8 @@ make ci        # what CI runs; needs Docker
 
 ## Where to go next
 
-- [AGENTS.md](AGENTS.md): the rules for agents and contributors.
+- [CONTRIBUTING.md](CONTRIBUTING.md): build, test and propose a change.
+- [AGENTS.md](AGENTS.md): the detailed rules for agents and contributors.
 - [docs/README.md](docs/README.md): the decisions, designs, specs and plans.
 - [RELEASING.md](RELEASING.md): the release process and the asset contract.
 - [SECURITY.md](SECURITY.md): report a vulnerability privately.

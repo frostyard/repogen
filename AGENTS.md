@@ -8,15 +8,17 @@ keys. Start at [docs/README.md](docs/README.md); read
 before performing tasks.
 
 This file (`AGENTS.md`) is the CANONICAL agent instructions — `CLAUDE.md`,
-`GEMINI.md`, `CONTRIBUTING.md`, `.cursorrules`, and
-`.github/copilot-instructions.md` are symlinks to it, and `.claude/skills`
-symlinks to `.agents/skills/`
+`GEMINI.md`, `.cursorrules`, and `.github/copilot-instructions.md` are
+symlinks to it, and `.claude/skills` symlinks to `.agents/skills/`
 ([ADR-0012](docs/adr/0012-acmm-conformance-via-canonical-aliases.md);
 pattern from
 [frostyard/core ADR-0002](https://github.com/frostyard/core/blob/main/docs/adr/0002-agent-portable-instruction-surface.md)
 and
 [ADR-0029](https://github.com/frostyard/core/blob/main/docs/adr/0029-acmm-conformance-via-canonical-aliases.md)).
 Edit only the canonical paths; keep content tool-agnostic.
+[CONTRIBUTING.md](CONTRIBUTING.md) stays a regular file here, whatever an older
+synced skill says
+([ADR-0020](docs/adr/0020-give-contributors-their-own-guide.md)).
 
 ## Supported package types
 
@@ -150,7 +152,8 @@ release process is in [RELEASING.md](RELEASING.md).
   generated transfers to `Verify=true`. Unsigned generation remains
   supported and emits `Verify=false`.
 - Conformance alias symlinks are listed in
-  [ADR-0012](docs/adr/0012-acmm-conformance-via-canonical-aliases.md) —
+  [ADR-0012](docs/adr/0012-acmm-conformance-via-canonical-aliases.md), as
+  amended by [ADR-0020](docs/adr/0020-give-contributors-their-own-guide.md) —
   edit their canonical targets, never the aliases.
 - CI gate: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs
   `make ci` — `make verify` (tidy, vet, gofmt, lint at the mise pin, docs
@@ -165,7 +168,8 @@ release process is in [RELEASING.md](RELEASING.md).
   tag and full commit (`test/install_examples_test.go`). Run `make ci` locally before the first push of a branch
   ([core ADR-0083](https://github.com/frostyard/core/blob/main/docs/adr/0083-run-the-ci-gate-locally-as-make-ci.md));
   `make check` is the quick loop while you work.
-- Corrections go to 1 file under `.memory/corrections/` (five-field
+- A test that catches a corrected mistake is its record. A lesson worth
+  keeping that no test can catch goes to 1 file under `.memory/corrections/` (five-field
   schema, canonical form — see [.memory/README.md](.memory/README.md)); promote into this
   file, docs, or skills — never duplicate without setting `promoted_to`.
   `make corrections-check` runs `node scripts/check-corrections.mjs` over the
@@ -188,7 +192,9 @@ make check   # formats, then runs the verify gate: tidy, vet, gofmt, lint
              # at the mise pin, docs integrity, corrections, unit tests
 ```
 
-Before the first push of a branch, run `make ci`: the full CI gate (it needs Docker).
+Before the first push of a branch, run `make ci`: the full CI gate. It needs
+Docker and a C compiler; without them, say in the pull request that it did not
+run.
 
 Fix any linting errors before considering the task complete. Common issues:
 unused imports or variables, missing error checks, ineffective assignments,
@@ -296,6 +302,7 @@ decision rationale rather than user-facing guides.
 
 - [ ] Code compiles (`make build`)
 - [ ] `make check` passes (format, then the verify gate)
-- [ ] `make ci` passes before the first push (needs Docker)
+- [ ] `make ci` passes before the first push, or the pull request says it did
+      not run (no Docker or C compiler)
 - [ ] Documentation updated if needed
 - [ ] New features have tests

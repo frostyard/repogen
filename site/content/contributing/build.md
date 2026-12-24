@@ -194,6 +194,7 @@ make build
 # Make changes; `make check` formats and then runs the verify gate
 make check
 
-# Before committing: run the full gate (it needs Docker)
+# Before the first push of a branch: run the full gate. It needs Docker and a C
+# compiler; without them, say in your pull request that it did not run
 make ci
 ```

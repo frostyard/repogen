@@ -96,6 +96,8 @@ Repo-local decisions; org-wide ones go to frostyard/core and are listed in
   serialize); `--sysext-keep-versions N` / `sysext-keep-versions` prunes per
   name, OS version and arch, off by default, and deletes payloads only after
   the new metadata is live (issue #102)
+- [ADR-0020 — Give contributors their own guide](adr/0020-give-contributors-their-own-guide.md)
+  — `CONTRIBUTING.md` is a regular file, not an alias; amends ADR-0012 in part
 
 ### Design
 

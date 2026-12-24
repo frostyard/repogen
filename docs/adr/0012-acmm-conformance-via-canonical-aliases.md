@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-12
+- Amended in part by: [ADR-0020](0020-give-contributors-their-own-guide.md)
 
 ## Context
 
