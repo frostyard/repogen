@@ -7,7 +7,8 @@ repository that any web server can host. It started as a fork of
 
 ## Build and test
 
-You need Git, Make, GnuPG (`gpg`), curl and [mise](https://mise.jdx.dev/),
+You need Git, Make, GnuPG (`gpg`), curl, GNU coreutils and
+[mise](https://mise.jdx.dev/),
 [activated in your shell](https://mise.jdx.dev/getting-started.html). From your
 clone:
 
