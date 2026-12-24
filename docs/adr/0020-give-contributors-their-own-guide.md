@@ -21,8 +21,8 @@ ADR-0012 stands.
 ## Consequences
 
 - The guide is maintained separately from `AGENTS.md` and must be kept current.
-- `internal/baseline` fails unless `CONTRIBUTING.md` is tracked as a regular
-  file.
+- On a clean checkout, `internal/baseline` fails unless `CONTRIBUTING.md` is a
+  regular file.
 - A skill that still describes the alias does not override this decision.
 
 ## Alternatives considered
