@@ -6,7 +6,8 @@ from a release or builds it from source.
 ## Requirements
 
 - A 64-bit Linux system, amd64 or arm64.
-- To build from source, Go 1.27.4 or later (the `go` line in `go.mod`).
+- To build from source, use the Go version on the `go` line in
+  [`go.mod`](https://github.com/frostyard/repogen/blob/main/go.mod) or later.
 
 ## Install from a release
 

@@ -29,7 +29,9 @@ test/
 ### Prerequisites
 
 - Docker (for running containers)
-- Go 1.27.4+ (for running tests; the `go` line in `go.mod`. With `GOTOOLCHAIN=auto`, an older go command downloads Go 1.27.4)
+- To run tests, use the Go version on the `go` line in [`go.mod`](../go.mod)
+  or later. With `GOTOOLCHAIN=auto`, a Go command that supports toolchain
+  switching can select a newer toolchain if needed.
 - `dpkg-deb` (for building Debian packages)
 
 Or use Docker to build all packages:

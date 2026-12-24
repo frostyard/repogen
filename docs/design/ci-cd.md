@@ -31,8 +31,8 @@ so a Dependabot bump that keeps each action on 1 SHA with its comment passes
 1. Checkout with `persist-credentials: false`, so the job cannot push with
    the workflow token, and `fetch-depth: 0`, so the base commit of the pull
    request is in the clone for the corrections comparison.
-2. Set up Go from `go.mod`: its `go 1.27.4` line is a full version and the
-   only Go pin (there is no `toolchain` line), so the go command uses Go 1.27.4.
+2. Set up Go at the full version on the `go` line in [`go.mod`](../../go.mod).
+   This is the only Go pin; there is no `toolchain` line.
 3. `jdx/mise-action` installs `golangci-lint` and `node` at the `mise.toml`
    pins, verified against `mise.lock` (Go still comes from step 2).
 4. `make ci`, the one gate. It runs, in order:
@@ -108,9 +108,9 @@ Triggered by `v*.*.*` tags. The workflow has `permissions: {}` at the top and
 `contents: write` on its `goreleaser` job, so no other job inherits write
 access:
 1. Checks out the tag with full history and `persist-credentials: false`,
-   and sets up Go, all with commit-pinned actions; Go setup reads the same
-   `go.mod`, so release binaries build with the `go` line version
-   (go1.27.4) that CI uses.
+   and sets up Go, all with commit-pinned actions. Like CI, Go setup uses
+   the version on the `go` line in [`go.mod`](../../go.mod), here from the
+   checked-out tag.
 2. Runs exact GoReleaser version `v2.20.6`.
 3. Builds raw linux amd64/arm64 binaries with the exact tag version and full
    source commit embedded.
