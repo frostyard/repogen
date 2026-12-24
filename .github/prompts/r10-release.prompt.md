@@ -11,7 +11,7 @@ permission to prepare or review a candidate.
 2. Confirm the worktree is clean except for the intended R10 change.
 3. Run the complete gate from
    [`docs/specs/r10-release-acceptance.md`](../../docs/specs/r10-release-acceptance.md).
-4. Run GoReleaser `v2.18.1` in snapshot mode and retain the generated asset
+4. Run GoReleaser `v2.20.6` in snapshot mode and retain the generated asset
    names, checksums, embedded version/commit output, tool version, and exact
    candidate commit as review evidence.
 5. Commit the candidate, register that exact clean commit, and obtain

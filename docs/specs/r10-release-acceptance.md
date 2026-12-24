@@ -48,7 +48,7 @@ the leading `v` and the exact 40-character tag commit.
   R1-R9 matrix) went away with
   [ADR-0015](../adr/0015-remove-the-superseded-production-path.md).
 - `.github/workflows/release.yml` MUST remain the only tag-triggered release
-  publisher. It MUST run commit-pinned actions and exact GoReleaser `v2.18.1`
+  publisher. It MUST run commit-pinned actions and exact GoReleaser `v2.20.6`
   against the tag commit.
 - A successful local snapshot, merge, tag, or workflow is not release
   acceptance. The published assets, checksums, embedded identities, and

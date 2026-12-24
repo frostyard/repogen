@@ -10,8 +10,8 @@ Runs on pull requests, pushes to `main` and merge-queue entries
 (`merge_group`), as one job (`ci`, named `make ci`, timeout 45 minutes). The
 workflow sets top-level `permissions: contents: read` (least privilege). Every
 external action is pinned to a full 40-character commit SHA with a trailing
-`# vX.Y.Z` comment: `actions/checkout` v7.0.1, `actions/setup-go` v5.6.0,
-`jdx/mise-action` v5.2.6, `codecov/codecov-action` v4.6.0
+`# vX.Y.Z` comment: `actions/checkout` v7.0.1, `actions/setup-go` v7.1.0,
+`jdx/mise-action` v5.6.0, `codecov/codecov-action` v7.1.1
 ([core ADR-0021](https://github.com/frostyard/core/blob/main/docs/adr/0021-sha-pinned-actions-and-least-privilege-ci.md)).
 `release.yml` and `site.yml` follow the same rule. Baseline B5
 (`internal/baseline`) checks every `uses:` pin in `.github/workflows/` and
@@ -111,7 +111,7 @@ access:
    and sets up Go, all with commit-pinned actions; Go setup reads the same
    `go.mod`, so release binaries build with the `go` line version
    (go1.27.4) that CI uses.
-2. Runs exact GoReleaser version `v2.18.1`.
+2. Runs exact GoReleaser version `v2.20.6`.
 3. Builds raw linux amd64/arm64 binaries with the exact tag version and full
    source commit embedded.
 4. Generates the authoritative `SHA256SUMS`.

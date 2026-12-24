@@ -29,14 +29,14 @@ append-only),
 `make vuln`, `make test-race`, `make test-packages-docker`,
 `make test-integration` and `make build-cross`.
 
-Also retain a GoReleaser `v2.18.1` snapshot proving the candidate emits the
+Also retain a GoReleaser `v2.20.6` snapshot proving the candidate emits the
 three authoritative names below. Snapshot evidence does not satisfy the
 separate merged-commit or published-release milestones.
 
 ## Authoritative contract
 
 `.github/workflows/release.yml` is the only tag-triggered release workflow.
-It uses commit-pinned GitHub Actions and exact GoReleaser `v2.18.1`.
+It uses commit-pinned GitHub Actions and exact GoReleaser `v2.20.6`.
 `.goreleaser.yml` publishes:
 
 | Asset | Purpose |
