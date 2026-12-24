@@ -8,10 +8,11 @@ closes. -->
 
 ## Checks
 
-<!-- The build gate from AGENTS.md — run after every code change. -->
+<!-- The build gates from AGENTS.md: `make check` after every code change,
+`make ci` before the first push of a branch. -->
 
 - [ ] `make check` — formats, then runs the verify gate: tidy, vet, gofmt, lint at the mise pin, docs integrity, corrections, unit tests
-- [ ] `make ci` — adds corrections-base, govulncheck, race tests, the Docker-built packages and the integration suite, the release builds — or a note that it did not run (no Docker or C compiler)
+- [ ] `make ci`, before the first push of the branch — adds corrections-base, govulncheck, race tests, the Docker-built packages and the integration suite, the release builds — or a note that it did not run (no Docker or C compiler)
 - [ ] Generator/scanner/signer changes: `make test-integration` green
 
 ## Risk tier
