@@ -41,7 +41,7 @@ The ones that bind repogen:
 - [ADR-0083 — Run the CI gate locally as `make ci`](https://github.com/frostyard/core/blob/main/docs/adr/0083-run-the-ci-gate-locally-as-make-ci.md) — `AGENTS.md` names `make ci` as the command to run before a push
 - [ADR-0084 — Accept a tool's own site or a frostyard.org guide as its docs home](https://github.com/frostyard/core/blob/main/docs/adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md) — repogen's docs home is its own site, <https://frostyard.github.io/repogen/>
 - [ADR-0097 — Give contributors their own guide](https://github.com/frostyard/core/blob/main/docs/adr/0097-give-contributors-their-own-guide.md) — [CONTRIBUTING.md](../CONTRIBUTING.md) is a regular file for contributors, not a symlink to `AGENTS.md` (amends ADR-0029 in part); recorded here in [ADR-0020](adr/0020-give-contributors-their-own-guide.md)
-- [ADR-0098 — Let tests serve as correction records](https://github.com/frostyard/core/blob/main/docs/adr/0098-let-tests-serve-as-correction-records.md) — a blocking review fix keeps its same-PR guard, and a record in [`.memory/`](../.memory/README.md) is only for a lesson worth keeping that a test cannot catch (amends ADR-0081 in part)
+- [ADR-0098 — Let tests serve as correction records](https://github.com/frostyard/core/blob/main/docs/adr/0098-let-tests-serve-as-correction-records.md) — a blocking review fix keeps its same-PR guard, except a fix that only corrects wording in a document, and a record in [`.memory/`](../.memory/README.md) is only for a lesson worth keeping that a test cannot catch (amends ADR-0081 in part)
 
 When changing behavior covered by one of these, update or supersede the ADR
 in frostyard/core first, then change this repo in the same effort.
