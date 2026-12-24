@@ -193,7 +193,8 @@ make check   # formats, then runs the verify gate: tidy, vet, gofmt, lint
 ```
 
 Before the first push of a branch, run `make ci`: the full CI gate. It needs
-Docker; without it, say in the pull request that `make ci` did not run.
+Docker and a C compiler; without them, say in the pull request that it did not
+run.
 
 Fix any linting errors before considering the task complete. Common issues:
 unused imports or variables, missing error checks, ineffective assignments,
