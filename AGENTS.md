@@ -302,6 +302,7 @@ decision rationale rather than user-facing guides.
 
 - [ ] Code compiles (`make build`)
 - [ ] `make check` passes (format, then the verify gate)
-- [ ] `make ci` passes before the first push (needs Docker)
+- [ ] `make ci` passes before the first push, or the pull request says it did
+      not run (no Docker or C compiler)
 - [ ] Documentation updated if needed
 - [ ] New features have tests

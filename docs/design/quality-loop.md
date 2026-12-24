@@ -58,15 +58,17 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
 
 ## Operational notes
 
-Re-run every gate locally before pushing:
+Run the gates locally:
 
 ```
-make check               # format, then the verify gate
+make check               # after every change: format, then the verify gate
 make test-integration    # for generator/scanner/signer changes
+make ci                  # before the first push of a branch: the whole CI gate
 ```
 
 `make check` is credential-free and writes no file beyond the formatting.
-`make ci` runs the whole CI gate when Docker is available.
+`make ci` needs Docker and a C compiler; without them, say in the pull request
+that it did not run.
 
 Failure modes: a broken alias or missing index line fails docs-gate (fix the
 canonical target or the index, never the alias); a corrected or renamed
