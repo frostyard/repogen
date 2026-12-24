@@ -22,8 +22,8 @@ make check     # everyday check: format, lint, docs checks and unit tests
 CI runs `make ci`, which does not format but adds a vulnerability scan, race
 detector tests, release builds, and tests that install from generated
 repositories inside Docker containers. Run it before the first push of a
-branch. It needs Docker and a C compiler; without them, say in your pull request
-that it did not run.
+branch. It needs Docker, a C compiler and `zstd`; without them, say in your pull
+request that it did not run.
 
 ## Propose a change
 
