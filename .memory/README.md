@@ -47,7 +47,9 @@ Contract:
 - frostyard/core's `scripts/new-correction.mjs` writes a record file in the
   canonical form; a file written by hand is fine when it passes.
 
-- `promoted_to` starts empty; when a correction graduates into
+- `promoted_to` names the `AGENTS.md` rule when the pull request that adds the
+  record also adds that rule. Otherwise it starts empty; when a correction
+  graduates into
   [AGENTS.md](../AGENTS.md), a doc under [docs/](../docs/README.md), or a
   skill, set it to that path. Promotion is the only sanctioned duplication —
   the `frostyard-repo-docs` maintenance pass drains this inbox.
