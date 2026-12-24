@@ -41,9 +41,10 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   `make ci` also runs `make corrections-base`, which with `BASE` set to the
   pull request's base commit refuses a removed, renamed or edited record
   ([core ADR-0081](https://github.com/frostyard/core/blob/main/docs/adr/0081-store-each-correction-in-a-file-of-its-own.md)).
-- **Learn** — corrections land in
+- **Learn** — a test that catches a mistake is its record; only a lesson
+  worth keeping that no test can catch lands in
   [.memory/corrections/](../../.memory/README.md) (1 file for each record,
-  five-field schema, never removed or renamed) and are promoted into `AGENTS.md`, docs, or skills;
+  five-field schema, never removed or renamed) and is promoted into `AGENTS.md`, docs, or skills;
   promotion is the only sanctioned duplication. The corrections gate is what
   keeps that promise: run `make corrections-check` while you work, and
   `make corrections-base BASE=origin/main` before a push.
