@@ -51,6 +51,10 @@ Contract:
   [AGENTS.md](../AGENTS.md), a doc under [docs/](../docs/README.md), or a
   skill, set it to that path. Promotion is the only sanctioned duplication —
   the `frostyard-repo-docs` maintenance pass drains this inbox.
-- A blocking review point adds 1 record file in the pull request that fixes
-  it, next to the guard that catches it.
+- A blocking review fix adds a guard in the same PR: a test that fails
+  without the fix (preferred), or an `AGENTS.md` rule when no test can catch
+  it. The test is the record. Write a correction record only for a lesson
+  worth keeping that a test cannot catch; if a blocker warrants one, add it
+  in the fixing PR and name the PR and review in `evidence`
+  ([frostyard/core ADR-0098](https://github.com/frostyard/core/blob/main/docs/adr/0098-let-tests-serve-as-correction-records.md)).
 - Never record credentials or non-public vulnerability details.

@@ -76,7 +76,10 @@ repos consume that output via the `publish-to-r2` action.
 
 ## References
 
-- Rationale: [ADR-0012](../adr/0012-acmm-conformance-via-canonical-aliases.md)
+- Rationale: [ADR-0012](../adr/0012-acmm-conformance-via-canonical-aliases.md),
+  amended in part by
+  [ADR-0020](../adr/0020-give-contributors-their-own-guide.md) (the contributor
+  guide)
 - Contracts: [specs/pr-review-rubric.md](../specs/pr-review-rubric.md),
   [specs/pr-acceptance-metric.md](../specs/pr-acceptance-metric.md)
 - CI context: [design/ci-cd.md](ci-cd.md)

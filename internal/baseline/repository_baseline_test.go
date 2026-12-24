@@ -4,7 +4,8 @@
 // One test per baseline row, each reading the live tree through
 // `git ls-files`:
 //
-//	B1  AGENTS.md is canonical; the ACMM aliases are symlinks to it
+//	B1  AGENTS.md is canonical; the ACMM aliases are symlinks to it, and
+//	    CONTRIBUTING.md is a tracked regular file
 //	B2  .memory/corrections/ holds 1 canonical file for each record, and
 //	    the retired .memory/corrections.jsonl is absent
 //	B3  docs/README.md, docs/org-adrs.md and a TEMPLATE.md per category
@@ -118,6 +119,19 @@ func TestRepositoryBaselineB1CanonicalAgentFile(t *testing.T) {
 	}
 	if !info.Mode().IsRegular() {
 		t.Fatalf("AGENTS.md must be a regular file, got mode %s", info.Mode())
+	}
+
+	// The contributor guide is a file of its own, not an alias (ADR-0020).
+	guide, err := os.Lstat(filepath.Join(root, "CONTRIBUTING.md"))
+	if err != nil {
+		t.Fatalf("lstat CONTRIBUTING.md: %v", err)
+	}
+	staged, err := exec.Command("git", "-C", root, "ls-files", "-s", "--", "CONTRIBUTING.md").Output()
+	if err != nil {
+		t.Fatalf("git ls-files -s CONTRIBUTING.md: %v", err)
+	}
+	if !guide.Mode().IsRegular() || !strings.HasPrefix(string(staged), "100644 ") {
+		t.Errorf("CONTRIBUTING.md must be a tracked regular file (100644), got mode %s, index %q", guide.Mode(), staged)
 	}
 
 	for _, alias := range []string{

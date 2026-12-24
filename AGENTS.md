@@ -8,15 +8,17 @@ keys. Start at [docs/README.md](docs/README.md); read
 before performing tasks.
 
 This file (`AGENTS.md`) is the CANONICAL agent instructions — `CLAUDE.md`,
-`GEMINI.md`, `CONTRIBUTING.md`, `.cursorrules`, and
-`.github/copilot-instructions.md` are symlinks to it, and `.claude/skills`
-symlinks to `.agents/skills/`
+`GEMINI.md`, `.cursorrules`, and `.github/copilot-instructions.md` are
+symlinks to it, and `.claude/skills` symlinks to `.agents/skills/`
 ([ADR-0012](docs/adr/0012-acmm-conformance-via-canonical-aliases.md);
 pattern from
 [frostyard/core ADR-0002](https://github.com/frostyard/core/blob/main/docs/adr/0002-agent-portable-instruction-surface.md)
 and
 [ADR-0029](https://github.com/frostyard/core/blob/main/docs/adr/0029-acmm-conformance-via-canonical-aliases.md)).
 Edit only the canonical paths; keep content tool-agnostic.
+[CONTRIBUTING.md](CONTRIBUTING.md) stays a regular file here, whatever an older
+synced skill says
+([ADR-0020](docs/adr/0020-give-contributors-their-own-guide.md)).
 
 ## Supported package types
 
@@ -150,7 +152,8 @@ release process is in [RELEASING.md](RELEASING.md).
   generated transfers to `Verify=true`. Unsigned generation remains
   supported and emits `Verify=false`.
 - Conformance alias symlinks are listed in
-  [ADR-0012](docs/adr/0012-acmm-conformance-via-canonical-aliases.md) —
+  [ADR-0012](docs/adr/0012-acmm-conformance-via-canonical-aliases.md), as
+  amended by [ADR-0020](docs/adr/0020-give-contributors-their-own-guide.md) —
   edit their canonical targets, never the aliases.
 - CI gate: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs
   `make ci` — `make verify` (tidy, vet, gofmt, lint at the mise pin, docs
