@@ -130,7 +130,7 @@ func TestRepositoryBaselineB1CanonicalAgentFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("git ls-files -s CONTRIBUTING.md: %v", err)
 	}
-	if !guide.Mode().IsRegular() || !strings.HasPrefix(string(staged), "100644 ") {
+	if !guide.Mode().IsRegular() || !strings.HasPrefix(string(staged), "100644 ") || !strings.HasSuffix(string(staged), "\tCONTRIBUTING.md\n") {
 		t.Errorf("CONTRIBUTING.md must be a tracked regular file (100644), got mode %s, index %q", guide.Mode(), staged)
 	}
 
