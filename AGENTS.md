@@ -168,7 +168,8 @@ release process is in [RELEASING.md](RELEASING.md).
   tag and full commit (`test/install_examples_test.go`). Run `make ci` locally before the first push of a branch
   ([core ADR-0083](https://github.com/frostyard/core/blob/main/docs/adr/0083-run-the-ci-gate-locally-as-make-ci.md));
   `make check` is the quick loop while you work.
-- Corrections go to 1 file under `.memory/corrections/` (five-field
+- A test that catches a corrected mistake is its record. A lesson worth
+  keeping that no test can catch goes to 1 file under `.memory/corrections/` (five-field
   schema, canonical form — see [.memory/README.md](.memory/README.md)); promote into this
   file, docs, or skills — never duplicate without setting `promoted_to`.
   `make corrections-check` runs `node scripts/check-corrections.mjs` over the

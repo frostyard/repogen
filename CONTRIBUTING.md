@@ -19,10 +19,9 @@ make check     # everyday check: format, lint, docs checks and unit tests
 `make build` builds the program and `make test-unit` runs just the tests.
 
 CI runs `make ci`, which does not format but adds a vulnerability scan, race
-detector tests, release builds, a check that existing correction records are
-unchanged, and tests that install from generated repositories inside Docker
-containers. It needs Docker and a C compiler. Run it before you push if you can;
-if you cannot, say so in your pull request.
+detector tests, release builds, and tests that install from generated
+repositories inside Docker containers. It needs Docker and a C compiler. Run it
+before you push if you can; if you cannot, say so in your pull request.
 
 ## Propose a change
 
