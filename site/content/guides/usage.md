@@ -89,8 +89,10 @@ sudo cp repogen /usr/local/bin/
 
 ### Prerequisites
 
-- Go 1.27.4 or later (the `go` line in `go.mod`; with `GOTOOLCHAIN=auto`, an
-  older go command downloads Go 1.27.4)
+- Use the Go version on the `go` line in
+  [`go.mod`](https://github.com/frostyard/repogen/blob/main/go.mod) or later.
+  With `GOTOOLCHAIN=auto`, a Go command that supports toolchain switching
+  can select a newer toolchain if needed.
 
 ## Usage
 
