@@ -334,6 +334,17 @@ repogen generate \
   --gpg-key /path/to/private.key \
   --gpg-passphrase "your-passphrase"
 
+# Export only the public Debian signing key into the repository for clients
+# (replace YOUR_KEY_ID with the fingerprint of the key used to sign it)
+gpg --export --armor YOUR_KEY_ID > ./repo/repo.asc
+```
+
+Serve `repo.asc` alongside the Debian metadata and packages over HTTPS. Repogen
+signs the metadata but does not publish the public key for you. Provide the full
+fingerprint to clients separately and point them to the
+[signed APT setup](client-setup.md#debianapt-repository).
+
+```bash
 # Generate signed Pacman repository (requires --repo-name)
 repogen generate \
   --input-dir ./packages \
@@ -454,11 +465,14 @@ sudo ln -s /var/www/repo /usr/share/nginx/html/repo
 repogen generate \
   --input-dir packages \
   --output-dir /var/www/repo \
-  --arch amd64,arm64,i386 \
+  --arch amd64,arm64,i386,all \
   --codename bookworm \
   --origin "My Company" \
   --label "Production Packages"
 ```
+
+Include `all` in `--arch` when publishing architecture-independent `.deb`
+packages. The default (`amd64`) does not include them.
 
 ### Example 3: Homebrew tap with multiple bottles
 

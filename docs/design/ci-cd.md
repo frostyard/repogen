@@ -380,3 +380,11 @@ automatically, providing CI validation before merge.
 
 Integration tests (`test/integration_test.go`) run the full pipeline with
 these fixtures and verify the output structure.
+
+`TestAPTSignedBy` (`test/apt_signed_test.go`) also runs in the integration
+suite when host APT, `dpkg-deb`, and GPG are available. It needs no Docker:
+APT in a private root uses the source's `signed-by` keyring to authenticate
+locally generated metadata and download both a machine-specific package and
+an `Architecture: all` package. A successful update alone does not prove
+APT read `binary-all`; omitting `all` from the Release architecture list leaves
+that index invisible to APT.
