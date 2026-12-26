@@ -236,18 +236,13 @@ func testDebianSignedRepository(t *testing.T, projectRoot, testDir string) {
 		"bash", "-c", fmt.Sprintf(`
 set -e
 
-# Install GPG
-apt-get update -qq
-apt-get install -y -qq gnupg > /dev/null
-
-# Import GPG public key
-cat > /tmp/repo-key.asc <<'PUBKEY_EOF'
+# Trust the ASCII-armored key only for this source.
+install -d -m 0755 /etc/apt/keyrings
+cat > /etc/apt/keyrings/repogen-test.asc <<'PUBKEY_EOF'
 %s
 PUBKEY_EOF
-gpg --dearmor < /tmp/repo-key.asc > /etc/apt/trusted.gpg.d/repogen-test.gpg
-
-# Add repository WITHOUT trusted=yes (signature will be verified!)
-echo "deb file:///repo testing main" > /etc/apt/sources.list.d/test.list
+chmod 0644 /etc/apt/keyrings/repogen-test.asc
+echo "deb [signed-by=/etc/apt/keyrings/repogen-test.asc] file:///repo testing main" > /etc/apt/sources.list.d/test.list
 
 # This should succeed with proper signature validation
 apt-get update
@@ -341,18 +336,13 @@ func testDebianSignedTrixieRepository(t *testing.T, projectRoot, testDir string)
 		"bash", "-c", fmt.Sprintf(`
 set -e
 
-# Install GPG
-apt-get update -qq
-apt-get install -y -qq gnupg > /dev/null
-
-# Import GPG public key
-cat > /tmp/repo-key.asc <<'PUBKEY_EOF'
+# Trust the ASCII-armored key only for this source.
+install -d -m 0755 /etc/apt/keyrings
+cat > /etc/apt/keyrings/repogen-test.asc <<'PUBKEY_EOF'
 %s
 PUBKEY_EOF
-gpg --dearmor < /tmp/repo-key.asc > /etc/apt/trusted.gpg.d/repogen-test.gpg
-
-# Add repository WITHOUT trusted=yes (signature will be verified!)
-echo "deb file:///repo testing main" > /etc/apt/sources.list.d/test.list
+chmod 0644 /etc/apt/keyrings/repogen-test.asc
+echo "deb [signed-by=/etc/apt/keyrings/repogen-test.asc] file:///repo testing main" > /etc/apt/sources.list.d/test.list
 
 # This should succeed with proper signature validation
 apt-get update

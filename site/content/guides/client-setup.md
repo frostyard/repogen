@@ -26,18 +26,40 @@ repo/
                 └── package.deb
 ```
 
-**Using the Repository:**
+**Signed repository (recommended):**
+
+Use the repository's HTTPS URL and the codename passed to `repogen generate`
+(`stable` in this example). Download its ASCII-armored public signing key and
+check that the file contains only the publisher's expected key. Compare the
+full fingerprint with one obtained through an independent trusted channel.
+Do not install the key if the commands fail or the check does not match.
 
 ```bash
-# Add repository (unsigned)
-echo "deb [trusted=yes] http://your-server.com/repo stable main" | sudo tee /etc/apt/sources.list.d/repo.list
+curl -fsSLo repo.asc https://example.org/repo/repo.asc &&
+  gpg --show-keys --fingerprint repo.asc
+```
 
-# Add repository (signed)
-# First, import the public key
-wget -qO - http://your-server.com/repo/public.key | sudo apt-key add -
-echo "deb http://your-server.com/repo stable main" | sudo tee /etc/apt/sources.list.d/repo.list
+Install the key where APT can read it, then reference it with `signed-by` so it
+is trusted only for this source. Replace the old source entry if you already
+have one for this repository.
 
-# Update and install
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo install -m 0644 repo.asc /etc/apt/keyrings/repo.asc
+printf '%s\n' 'deb [signed-by=/etc/apt/keyrings/repo.asc] https://example.org/repo stable main' |
+  sudo tee /etc/apt/sources.list.d/repo.list
+sudo apt update
+sudo apt install package-name
+```
+
+**Unsigned repository (local testing only):**
+
+Use this instead of the signed setup only for an unsigned test repository.
+`trusted=yes` bypasses signature verification.
+
+```bash
+printf '%s\n' 'deb [trusted=yes] http://localhost:8000/repo stable main' |
+  sudo tee /etc/apt/sources.list.d/repo.list
 sudo apt update
 sudo apt install package-name
 ```

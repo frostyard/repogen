@@ -1,6 +1,7 @@
 # Integration Test Suite
 
-This directory contains the Docker-based integration test suite for repogen.
+This directory contains the Docker-based integration suite and a rootless APT
+integration test for repogen.
 
 ## Overview
 
@@ -52,6 +53,20 @@ go test -v -timeout 15m .
 # Or use Makefile
 make test-integration
 ```
+
+### Signed APT without Docker
+
+On a host with `apt-get`, `dpkg-deb`, and `gpg`, run this from the repository root:
+
+```bash
+go test -v -count=1 ./test -run '^TestAPTSignedBy$'
+```
+
+The test builds `amd64` and `all` packages, generates a signed file repository,
+and prints the APT version. APT uses private configuration, trust, and state. It
+must reject the repository without the key and then download both packages
+using the armored keyring named by `signed-by`. No root, network fetches by APT,
+or Docker are needed. The test skips in short mode or if the required tools are missing.
 
 ### Individual Tests
 

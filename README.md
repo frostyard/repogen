@@ -66,7 +66,10 @@ repogen generate --input-dir ./extensions --output-dir ./repo \
   --base-url https://example.org/repo --gpg-key ./signing-key.asc
 ```
 
-Debian input needs `--codename`; sysext input needs `--base-url`.
+Debian input needs `--codename`; include `all` in `--arch` to publish
+architecture-independent `.deb` packages. Signed APT clients use a
+[per-source keyring](site/content/guides/client-setup.md#debianapt-repository).
+Sysext input needs `--base-url`.
 `repogen generate --help` and [Usage](site/content/guides/usage.md#configuration-options)
 list every flag.
 
