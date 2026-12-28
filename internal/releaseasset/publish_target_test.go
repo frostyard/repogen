@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestPublishTargetRefusesStable(t *testing.T) {
+func TestPublishTargetRefusesStableAndDebian(t *testing.T) {
 	root := repositoryRoot(t)
 	script := filepath.Join(root, "scripts", "validate-publish-target.sh")
 	for _, test := range []struct {
@@ -22,14 +22,14 @@ func TestPublishTargetRefusesStable(t *testing.T) {
 	}{
 		{name: "sysext without codename", packageType: "sysext", ok: true},
 		{name: "sysext trixie", packageType: "sysext", codename: "trixie", ok: true},
-		{name: "deb trixie", packageType: "deb", codename: "trixie", ok: true},
+		{name: "deb trixie", packageType: "deb", codename: "trixie", message: "frostyard/apt-publisher"},
 		{name: "codename stable", packageType: "sysext", codename: "stable", message: "stable"},
 		{name: "codename Stable", packageType: "apk", codename: "Stable", message: "stable"},
 		{name: "codename padded stable", packageType: "sysext", codename: " stable ", message: "stable"},
 		{name: "suite stable", packageType: "sysext", codename: "trixie", suite: "stable", message: "stable"},
 		{name: "suite STABLE without codename", packageType: "sysext", suite: "STABLE", message: "stable"},
-		{name: "deb without codename", packageType: "deb", message: "codename is required"},
-		{name: "deb blank codename", packageType: "deb", codename: "  ", message: "codename is required"},
+		{name: "deb without codename", packageType: "deb", message: "frostyard/apt-publisher"},
+		{name: "deb stable", packageType: "deb", codename: "stable", message: "signed stable suite is frozen"},
 		{name: "codename stable slash", packageType: "sysext", codename: "stable/", message: "not a plain name"},
 		{name: "codename dot stable", packageType: "sysext", codename: "./stable", message: "not a plain name"},
 		{name: "suite path", packageType: "sysext", suite: "../stable", message: "not a plain name"},

@@ -267,7 +267,7 @@ func TestRepositoryReleaseContractHasOnePinnedPublisherAndVerifiedConsumer(t *te
 		"REPOGEN_COMMIT: ${{ inputs.repogen-commit }}",
 		"\"$REPOGEN_VERSION\"",
 		"\"$REPOGEN_COMMIT\"",
-		"legacy sync action is disabled for deb",
+		"scripts/validate-publish-target.sh",
 	} {
 		if !strings.Contains(action, required) {
 			t.Fatalf("consumer action lacks %q", required)

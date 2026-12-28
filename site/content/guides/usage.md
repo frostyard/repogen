@@ -126,7 +126,7 @@ shipped in v0.5.2, were removed
 in [ADR-0013](https://github.com/frostyard/repogen/blob/main/docs/adr/0013-separate-generic-generation-from-production-publishing.md)).
 
 The `publish-to-r2` action refuses the `stable` suite and any Debian input
-(`scripts/validate-publish-target.sh`, `TestPublishTargetRefusesStable`,
+(`scripts/validate-publish-target.sh`, `TestPublishTargetRefusesStableAndDebian`,
 `TestPublishTargetRefusesDebianPackagesForAnyType`). Generic
 `repogen generate` writes `dists/stable` locally when `--codename stable` is
 passed explicitly.
