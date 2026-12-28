@@ -1,5 +1,5 @@
 name: 'Publish Packages to Repogen R2 Repository'
-description: 'Legacy non-Debian publisher; Debian uses the protected durable writer'
+description: 'Publish non-Debian packages to R2; Frostyard Debian packages use frostyard/apt-publisher'
 author: 'frostyard'
 
 branding:
@@ -23,10 +23,10 @@ inputs:
 
   # Package inputs
   packages-dir:
-    description: 'Directory containing packages to add (.deb, .raw, .raw.zst, etc.)'
+    description: 'Directory containing packages to add (.raw, .raw.zst, .apk, etc.)'
     required: true
   package-type:
-    description: 'Type of packages: deb, sysext, apk, pacman, homebrew'
+    description: 'Type of packages: sysext, apk, pacman, homebrew'
     required: true
 
   # Repository configuration
@@ -61,19 +61,16 @@ inputs:
     required: false
     default: 'repogen'
 
-  # Debian-specific options
+  # Legacy target inputs retained for the frozen-suite check
   codename:
-    description: 'Codename for Debian repos (e.g., trixie). No default; required for deb. "stable" is refused: the signed stable suite is frozen'
+    description: 'Legacy validation-only input; "stable" is refused'
     required: false
     default: ''
   suite:
-    description: 'Suite for Debian repos (defaults to codename). "stable" is refused'
+    description: 'Legacy validation-only input; "stable" is refused'
     required: false
     default: ''
-  components:
-    description: 'Components for Debian repos (comma-separated)'
-    required: false
-    default: 'main'
+
   architectures:
     description: 'Architectures to support (comma-separated)'
     required: false
@@ -166,21 +163,14 @@ runs:
 
         # Validate package type
         case "${{ inputs.package-type }}" in
-          deb|sysext|apk|pacman|homebrew)
+          sysext|apk|pacman|homebrew)
             echo "✓ Package type: ${{ inputs.package-type }}"
             ;;
           *)
-            echo "::error::Invalid package-type '${{ inputs.package-type }}'. Must be one of: deb, sysext, apk, pacman, homebrew. RPM generation was removed in repogen v0.7.0 (ADR-0016)"
+            echo "::error::Invalid package-type '${{ inputs.package-type }}'. Must be one of: sysext, apk, pacman, homebrew. RPM generation was removed in repogen v0.7.0 (ADR-0016)"
             exit 1
             ;;
         esac
-
-        # The legacy broad-sync path is not the Frostyard Debian production
-        # transaction. Keep it structurally unavailable for Debian.
-        if [[ "${{ inputs.package-type }}" == "deb" ]]; then
-          echo "::error::Debian publication requires the reviewed target-scoped production writer; this legacy sync action is disabled for deb"
-          exit 1
-        fi
 
         # Validate base-url is provided for sysext
         if [[ "${{ inputs.package-type }}" == "sysext" && -z "${{ inputs.base-url }}" ]]; then
@@ -320,14 +310,6 @@ runs:
         # Sync only metadata files based on package type
         # We don't need to sync the actual packages, just the metadata for incremental mode
         case "$PACKAGE_TYPE" in
-          deb)
-            # Sync dists directory (metadata)
-            echo "Syncing dists directory..."
-            aws s3 sync "${S3_PATH}/dists" "./repo/dists" \
-              --endpoint-url "$R2_ENDPOINT" \
-              --delete \
-              2>&1 || echo "No existing dists directory found (this is OK for first run)"
-            ;;
           sysext)
             # Restore the ext metadata without payloads, and record the ETag of
             # each SHA256SUMS and SHA256SUMS.gpg it restored, so the upload
@@ -549,16 +531,7 @@ runs:
           REPOGEN_ARGS+=("--base-url" "${{ inputs.base-url }}")
         fi
 
-        # Add Debian options
-        if [[ -n "${{ inputs.codename }}" ]]; then
-          REPOGEN_ARGS+=("--codename" "${{ inputs.codename }}")
-        fi
-        if [[ -n "${{ inputs.suite }}" ]]; then
-          REPOGEN_ARGS+=("--suite" "${{ inputs.suite }}")
-        fi
-        if [[ -n "${{ inputs.components }}" ]]; then
-          REPOGEN_ARGS+=("--components" "${{ inputs.components }}")
-        fi
+        # Add architectures if provided
         if [[ -n "${{ inputs.architectures }}" ]]; then
           REPOGEN_ARGS+=("--arch" "${{ inputs.architectures }}")
         fi

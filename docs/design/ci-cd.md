@@ -163,7 +163,9 @@ not make the pair atomic
    (core ADR-0048, ADR-0054), refuses target names that are not plain names
    (such as `stable/`), refuses any Debian package found in `packages-dir`
    whatever the declared type (repogen generates every detected type), and
-   requires `codename` for `deb` (there is no default). It then checks package type, required flags (base-url for
+   refuses `package-type: deb`. The legacy `codename` and `suite` inputs are
+   for validation only, not passed to `repogen`. The action then checks the
+   package type, required flags (base-url for
    sysext, repo-name for pacman), directory existence, and refuses
    `skip-published-identities: true` unless `package-type` is `sysext` and
    `gpg-private-key` is set (published identities are read only from
@@ -178,7 +180,6 @@ not make the pair atomic
 3. **Configure AWS CLI** — sets up R2 endpoint credentials.
 4. **Sync existing metadata** — downloads only metadata files (not package
    binaries) from R2 for incremental mode. Sync strategy varies by format:
-   - deb: `dists/` directory
    - sysext: `scripts/sync-sysext-metadata.sh`: `ext/` excluding `.raw*`
      files and the guarded `ext/<name>/SHA256SUMS{,.gpg}` by `aws s3 sync`,
      then each guarded key from `list-objects-v2` by `aws s3api get-object`,

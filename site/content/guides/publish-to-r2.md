@@ -81,9 +81,8 @@ jobs:
 | `rsa-private-key`      | No       | -           | RSA private key for Alpine (PEM format)                                                  |
 | `rsa-passphrase`       | No       | -           | RSA key passphrase                                                                       |
 | `rsa-key-name`         | No       | `repogen`   | Key name for Alpine signatures                                                           |
-| `codename`             | No       | -           | Codename for Debian repos; no default, required for `deb`; `stable` is refused           |
-| `suite`                | No       | -           | Suite for Debian repos (defaults to codename); `stable` is refused                       |
-| `components`           | No       | `main`      | Components for Debian repos                                                              |
+| `codename`             | No       | -           | Legacy validation-only input; `stable` is refused                                       |
+| `suite`                | No       | -           | Legacy validation-only input; `stable` is refused                                       |
 | `architectures`        | No       | `all,amd64` | Architectures (comma-separated)                                                          |
 | `origin`               | No       | -           | Repository origin name                                                                   |
 | `label`                | No       | -           | Repository label                                                                         |
@@ -143,8 +142,8 @@ skipped every built sysext uploads nothing, purges nothing, and reports
 content change without a version or revision bump is not republished
 ([ADR-0018](https://github.com/frostyard/repogen/blob/main/docs/adr/0018-opt-in-identity-level-skip-for-published-sysexts.md)).
 
-The action is not a Debian publisher. Debian uses the separate protected
-writer.
+The action is not a Debian publisher. Frostyard Debian packages are published
+through [frostyard/apt-publisher](https://github.com/frostyard/apt-publisher).
 
 ### Concurrent sysext publishers
 

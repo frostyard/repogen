@@ -4,8 +4,8 @@
 # Reads PACKAGE_TYPE, CODENAME, SUITE and PACKAGES_DIR from the environment. The signed
 # legacy "stable" suite is frozen (frostyard/core ADR-0048, ADR-0054), so a
 # codename or suite of "stable" (any case, surrounding whitespace ignored) is
-# refused for every package type. Debian publication has no default codename:
-# it must name an immutable codename such as "trixie". A codename or suite
+# refused for every package type. Debian publication is not supported by
+# this action. A codename or suite
 # must be a plain name ([a-z0-9][a-z0-9.+~-]*), so path-equivalent spellings
 # such as "stable/" or "./stable" cannot reach dists/stable. Because repogen
 # generates every package type it detects, Debian packages (by .deb extension
@@ -45,9 +45,8 @@ if [ "$suite" = "stable" ]; then
 	echo "::error::suite 'stable' is refused: the signed stable suite is frozen (ADR-0048, ADR-0054); publish to an immutable codename such as trixie"
 	exit 1
 fi
-if [ "$package_type" = "deb" ] && [ -z "$codename" ]; then
-	echo "::error::codename is required for package-type deb and has no default; name an immutable codename such as trixie (ADR-0048, ADR-0054)"
-	exit 1
+if [ "$package_type" = "deb" ]; then
+	fail "publish-to-r2 does not publish Debian packages; Frostyard Debian publication uses frostyard/apt-publisher (core ADR-0055)"
 fi
 
 packages_dir=${PACKAGES_DIR:-}
